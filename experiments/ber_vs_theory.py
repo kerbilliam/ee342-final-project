@@ -36,7 +36,10 @@ def main():
     rows = []
     for e in EBN0_DB:
         k = simulate(e, rng, h)
-        lo, hi = metrics.ber_confidence_interval(k, N_BITS)
+        if k == 0:  # one-sided bound for zero errors (decisions.md)
+            lo, hi = 0.0, metrics.zero_error_upper_bound(N_BITS)
+        else:
+            lo, hi = metrics.ber_confidence_interval(k, N_BITS)
         rows.append((e, k, lo, hi))
         print(
             f"Eb/N0 {e:>2} dB: {metrics.format_ber(k, N_BITS):<45} theory {metrics.ber_theory_qpsk(e):.3e}"
@@ -71,7 +74,7 @@ def main():
             ax.plot(e, hi, marker="v", color=BLUE, ms=7, mec="white", mew=1, ls="none")
     ax.plot([], [], "o", color=BLUE, mec="white", label="Simulated, 95% interval")
     if any(k == 0 for _, k, _, _ in rows):
-        ax.plot([], [], "v", color=BLUE, mec="white", label="0 errors: 95% upper bound")
+        ax.plot([], [], "v", color=BLUE, mec="white", label="0 errors: 95% one-sided upper bound")
     target = metrics.ebn0_db_for_ber_qpsk(1e-9)
     ax.axhline(1e-9, color=INK2, lw=0.8, ls=":")
     ax.annotate(
