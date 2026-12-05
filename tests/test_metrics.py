@@ -1,6 +1,6 @@
 """Tests for qpsk/metrics.py.
 
-The Monte Carlo test uses a minimal symbol-level QPSK link written here (not qpsk/tx.py or rx.py),
+The Monte Carlo test uses a minimal symbol-level QPSK link from tests/helpers.py (not qpsk/tx.py or rx.py),
 so the metrics can be validated independently of the encoder and decoder.
 """
 
@@ -8,17 +8,8 @@ import numpy as np
 import pytest
 
 from qpsk import config, metrics
-
-
-# --- minimal independent QPSK link (symbol level, no pulse shaping) -----------------------------
-def _map_qpsk(bits):
-    """Contract mapping: first bit -> sign of I, second -> sign of Q, 0 -> +, unit symbol energy."""
-    b = bits.reshape(-1, 2)
-    return ((1 - 2 * b[:, 0]) + 1j * (1 - 2 * b[:, 1])) / np.sqrt(2)
-
-
-def _demap_qpsk(z):
-    return np.column_stack([z.real < 0, z.imag < 0]).astype(np.int8).ravel()
+from tests.helpers import demap_qpsk as _demap_qpsk
+from tests.helpers import map_qpsk as _map_qpsk
 
 
 def _awgn_symbols(symbols, ebn0_db, rng):
