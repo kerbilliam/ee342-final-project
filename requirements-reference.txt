@@ -1,0 +1,4 @@
+# Only needed to run reference/qpsk_link_sim.py (the frozen oracle), not the project itself.
+-r requirements.txt
+scikit-commpy
+pyldpc   # if the build fails: pip install --no-build-isolation pyldpc
